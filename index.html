@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>For You, Always 🌙</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --night: #0d0d1a;
+      --deep: #13132b;
+      --mid: #1e1e3f;
+      --star: #f0e6c8;
+      --gold: #d4a84b;
+      --gold-soft: #e8c97a;
+      --lavender: #9b8ecf;
+      --rose: #e07a8f;
+      --text: #e8e0d0;
+      --text-soft: #a09080;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--night);
+      font-family: 'Lato', sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Stars canvas */
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    /* Shooting star */
+    .shoot {
+      position: fixed;
+      width: 2px;
+      height: 80px;
+      background: linear-gradient(to bottom, transparent, var(--gold-soft));
+      border-radius: 99px;
+      pointer-events: none;
+      z-index: 1;
+      animation: shoot 1.2s ease-out forwards;
+      opacity: 0;
+    }
+    @keyframes shoot {
+      0%   { opacity: 1; transform: translateY(0) rotate(35deg); }
+      100% { opacity: 0; transform: translateY(300px) rotate(35deg); }
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 80px 24px 48px;
+    }
+    .moon {
+      font-size: 3.5rem;
+      display: block;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 0 20px rgba(212,168,75,0.6));
+      animation: moonGlow 3s ease-in-out infinite alternate;
+    }
+    @keyframes moonGlow {
+      from { filter: drop-shadow(0 0 12px rgba(212,168,75,0.4)); }
+      to   { filter: drop-shadow(0 0 28px rgba(212,168,75,0.8)); }
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--star);
+      margin-bottom: 16px;
+    }
+    .hero h1 em {
+      color: var(--gold);
+      font-style: italic;
+    }
+    .hero p {
+      max-width: 380px;
+      margin: 0 auto;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      line-height: 1.8;
+      font-weight: 300;
+    }
+
+    /* Gold divider */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      max-width: 300px; margin: 32px auto 48px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+    }
+    .divider span { color: var(--gold); font-size: 0.8rem; letter-spacing: 0.2em; }
+
+    /* Cards */
+    .cards {
+      position: relative; z-index: 2;
+      max-width: 860px; margin: 0 auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--deep);
+      border: 1px solid rgba(212,168,75,0.2);
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.25s;
+    }
+    .card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at top left, rgba(155,142,207,0.08), transparent 70%);
+      pointer-events: none;
+    }
+    .card:hover {
+      border-color: rgba(212,168,75,0.6);
+      transform: translateY(-3px);
+    }
+    .card.revealed { cursor: default; }
+    .card.revealed { border-color: rgba(212,168,75,0.4); }
+
+    .card-front {
+      padding: 28px 24px;
+      min-height: 160px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card-num {
+      font-size: 0.7rem;
+      color: var(--gold);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: var(--star);
+      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+    .card-hint {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      font-style: italic;
+      margin-bottom: 16px;
+    }
+    .card-tap {
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 6px;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+    .card:hover .card-tap { opacity: 1; }
+    .card.revealed .card-tap { display: none; }
+
+    /* Revealed content */
+    .card-reveal {
+      display: none;
+      padding: 0 24px 24px;
+      animation: fadeIn 0.5s ease forwards;
+    }
+    .card.revealed .card-reveal { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal-line {
+      width: 40px; height: 1px;
+      background: var(--gold);
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    .reveal-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.97rem;
+      font-weight: 400;
+      line-height: 1.9;
+      color: var(--text);
+      font-style: italic;
+    }
+    .reveal-text em {
+      color: var(--gold-soft);
+      font-style: normal;
+    }
+    .reveal-sign {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--rose);
+      letter-spacing: 0.08em;
+      text-align: right;
+    }
+
+    /* Progress */
+    .progress-wrap {
+      position: relative; z-index: 2;
+      max-width: 320px; margin: 0 auto 40px;
+      text-align: center;
+    }
+    .prog-text {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .prog-track {
+      height: 2px; background: rgba(255,255,255,0.08);
+      border-radius: 99px; overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--lavender), var(--gold));
+      border-radius: 99px;
+      transition: width 0.6s ease;
+    }
+
+    /* Final */
+    .finale {
+      display: none;
+      position: relative; z-index: 2;
+      text-align: center;
+      max-width: 520px;
+      margin: 0 auto 80px;
+      padding: 0 24px;
+      animation: fadeIn 0.8s ease forwards;
+    }
+    .finale-box {
+      border: 1px solid rgba(212,168,75,0.3);
+      padding: 44px 32px;
+      position: relative;
+    }
+    .finale-box::before, .finale-box::after {
+      content: '✦';
+      position: absolute;
+      color: var(--gold);
+      font-size: 0.7rem;
+      opacity: 0.6;
+    }
+    .finale-box::before { top: 12px; left: 16px; }
+    .finale-box::after  { bottom: 12px; right: 16px; }
+    .finale-box h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem;
+      font-weight: 400;
+      color: var(--star);
+      margin-bottom: 18px;
+      line-height: 1.3;
+    }
+    .finale-box h2 em { color: var(--gold); font-style: italic; }
+    .finale-box p {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      line-height: 1.9;
+      margin-bottom: 28px;
+    }
+    .finale-btn {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      cursor: pointer;
+      border-radius: 0;
+      transition: background 0.25s, color 0.25s;
+    }
+    .finale-btn:hover { background: var(--gold); color: var(--night); }
+
+    /* Confetti */
+    .conf { position: fixed; top: -16px; pointer-events: none; z-index: 9999;
+      border-radius: 2px; animation: conf-fall linear forwards; }
+    @keyframes conf-fall {
+      to { transform: translateY(110vh) rotateZ(400deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <div class="hero">
+    <span class="moon">🌙</span>
+    <h1>Under every sky,<br/>it is always <em>you</em>.</h1>
+    <p>Six small windows into something very large. Open them slowly — each one holds something real.</p>
+  </div>
+
+  <div class="divider"><span>✦ ✦ ✦</span></div>
+
+  <div class="progress-wrap">
+    <p class="prog-text" id="prog-text">Begin when you're ready</p>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div class="cards" id="cards-grid"></div>
+
+  <div class="divider" style="margin-top:0;"><span>✦ ✦ ✦</span></div>
+
+  <div class="finale" id="finale">
+    <div class="finale-box">
+      <h2>You are my<br/><em>greatest certainty.</em></h2>
+      <p>
+        In a world full of noise and uncertainty, you are the one thing I have never once doubted.
+        Not for a second. Loving you is the easiest thing I have ever done —
+        and the most important. You will always be enough. You will always be my answer.
+      </p>
+      <button class="finale-btn" id="finale-btn">✦ I feel it too ✦</button>
+    </div>
+  </div>
+
+  <script>
+    // Stars
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = document.body.scrollHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    for (let i = 0; i < 220; i++) {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height;
+      const r = Math.random() * 1.3;
+      const alpha = 0.3 + Math.random() * 0.7;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(240,230,200,${alpha})`;
+      ctx.fill();
+    }
+
+    // Shooting stars
+    function shootStar() {
+      const el = document.createElement('div');
+      el.className = 'shoot';
+      el.style.left = (20 + Math.random() * 60) + 'vw';
+      el.style.top = (5 + Math.random() * 30) + 'vh';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+    setInterval(shootStar, 4500);
+    setTimeout(shootStar, 1200);
+
+    // Cards data
+    const cards = [
+      {
+        title: "The truth about the first time",
+        hint: "Something I never told you",
+        text: `The first time I realised I was falling for you, I didn't say anything. I just looked at you and felt something settle — like a key turning in a lock I didn't know existed. <em>You opened something in me</em> that I didn't know was closed.`,
+        sign: "— still falling, just more peacefully"
+      },
+      {
+        title: "What your voice does to a room",
+        hint: "Magic you don't notice",
+        text: `When you speak, everything else becomes background. I don't know how you do it — <em>you make the whole world quieter</em> just by being in it. Your voice is the one sound that always finds me, no matter how loud everything else is.`,
+        sign: "— listening, always"
+      },
+      {
+        title: "The things I carry because of you",
+        hint: "Invisible gifts",
+        text: `You gave me things you didn't even know you were giving. More patience. More softness. <em>A reason to slow down</em> and pay attention. You didn't just come into my life — you quietly made me better at living it.`,
+        sign: "— grateful in ways I can't count"
+      },
+      {
+        title: "On the days you feel too much",
+        hint: "For the hard moments",
+        text: `When the weight gets heavy and you feel like you're too much — <em>come here</em>. You are never too much for me. You are exactly the right amount of everything. Your depth is not a burden. It is the part of you I love most fiercely.`,
+        sign: "— your safe place, always"
+      },
+      {
+        title: "A future I keep imagining",
+        hint: "Quietly, often",
+        text: `I imagine ordinary mornings with you. Coffee. Silence that isn't awkward. <em>Growing old beside someone</em> who still makes me look twice. That someone is you, in every version of the future I'm willing to want.`,
+        sign: "— saving you a seat in every tomorrow"
+      },
+      {
+        title: "The simplest, most honest thing",
+        hint: "No poetry — just truth",
+        text: `I love you. Not in a fleeting way. Not in a complicated way. In the <em>steady, certain, chosen</em> way — the kind that shows up on bad days, the kind that doesn't need a reason, the kind that just is. That's it. That's everything.`,
+        sign: "— yours. completely."
+      }
+    ];
+
+    let openCount = 0;
+    const grid = document.getElementById('cards-grid');
+    const progText = document.getElementById('prog-text');
+    const progFill = document.getElementById('prog-fill');
+    const finale = document.getElementById('finale');
+
+    cards.forEach((c, i) => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <div class="card-front">
+          <p class="card-num">Letter ${String(i+1).padStart(2,'0')}</p>
+          <p class="card-title">${c.title}</p>
+          <p class="card-hint">${c.hint}</p>
+          <span class="card-tap">✦ Open</span>
+        </div>
+        <div class="card-reveal">
+          <div class="reveal-line"></div>
+          <p class="reveal-text">${c.text}</p>
+          <p class="reveal-sign">${c.sign}</p>
+        </div>
+      `;
+      div.addEventListener('click', function() {
+        if (this.classList.contains('revealed')) return;
+        this.classList.add('revealed');
+        openCount++;
+        const pct = (openCount / cards.length) * 100;
+        progFill.style.width = pct + '%';
+        progText.textContent = openCount === cards.length
+          ? 'All letters opened ✦'
+          : `${openCount} of ${cards.length} letters opened`;
+        if (openCount === cards.length) {
+          setTimeout(() => { finale.style.display = 'block'; finale.scrollIntoView({ behavior: 'smooth' }); }, 700);
+        }
+      });
+      grid.appendChild(div);
+    });
+
+    // Confetti
+    function burst(n = 90) {
+      const colors = ['#d4a84b','#e8c97a','#9b8ecf','#e07a8f','#f0e6c8','#c8a0d4'];
+      for (let i = 0; i < n; i++) {
+        setTimeout(() => {
+          const p = document.createElement('div');
+          p.className = 'conf';
+          p.style.left = Math.random() * 100 + 'vw';
+          p.style.width = (5 + Math.random() * 5) + 'px';
+          p.style.height = (10 + Math.random() * 8) + 'px';
+          p.style.background = colors[Math.floor(Math.random() * colors.length)];
+          p.style.animationDuration = (1.4 + Math.random() * 0.8) + 's';
+          p.style.opacity = 0.9;
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 2400);
+        }, i * 14);
+      }
+    }
+
+    document.getElementById('finale-btn').addEventListener('click', function() {
+      burst();
+      this.textContent = '✦ I love you too ✦';
+      setTimeout(() => this.textContent = '✦ I feel it too ✦', 3000);
+    });
+  </script>
+</body>
+</html>
